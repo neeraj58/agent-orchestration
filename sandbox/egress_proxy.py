@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 app = FastAPI(title="Egress Proxy")
 
 """
-Intercepts outbound HTTP traffic from sandbox containers.
+Intercepts outbound HTTP traffic.
 Enforces per-grant allowed_hosts and injects credentials from the key vault
 so secrets never enter the sandbox container.
 """
@@ -18,7 +18,7 @@ KEY_VAULT = {
 
 # Maps allowed hostnames to actual upstream URLs
 UPSTREAM_MAP = {
-    "github_api_server": os.environ.get("GITHUB_API_UPSTREAM", "http://127.0.0.1:8002"),
+    "github-api": os.environ.get("GITHUB_API_UPSTREAM", "http://127.0.0.1:8002"),
 }
 
 # intercept http calls, add authentication and forward to target
