@@ -1,0 +1,42 @@
+name: agent-orchestration
+
+x-services-build: &services-build
+  context: .
+  dockerfile: Dockerfile
+
+services:
+  # Build-only: produces agent-sandbox:latest for tool gateway to launch, then exits.
+  sandbox-image:
+    build:
+      context: ./sandbox/sandboxed_container
+    image: agent-sandbox:latest
+    command: ["true"]
+    network_mode: none
+    restart: "no"
+
+  github-api:
+    build: *services-build
+    command: ["uvicorn", "github_api_server:app", "--app-dir", "tools", "--host", "0.0.0.0", "--port", "8002"]
+
+  egress-proxy:
+    build: *services-build
+    command: ["uvicorn", "egress_proxy:app", "--app-dir", "sandbox", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      GITHUB_API_UPSTREAM: http://github-api:8002
+    ports:
+      - "8001:8001"
+    depends_on:
+      - github-api
+
+  tool-gateway:
+    build: *services-build
+    command: ["uvicorn", "tool_gateway:app", "--app-dir", "sandbox", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      egress-proxy:
+        condition: service_started
+      sandbox-image:
+        condition: service_completed_successfully
