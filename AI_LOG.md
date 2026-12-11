@@ -22,3 +22,5 @@ hardened container sandbox (`Dockerfile`) to validate policy enforcement
 create a basic FastAPI server and run a container using the Python Docker
 SDK. Used AI to define what arguments were needed to harden the container
 (no network calls in the initial version, read-only filesystem).
+
+4) Finished and committed design to repository. Vetted and formatted using AI. Made sure to cover all important points mentioned in the requirements.
